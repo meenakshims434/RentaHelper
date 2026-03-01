@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Give Feedback</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #764ba2;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Star Rating Styles */
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .star {
+            cursor: pointer;
+            color: #ddd;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #ffc107;
+            text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+        }
+
+        .rating-display {
+            text-align: center;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Give Feedback</h1>
+        <p>Rate your experience with this employee</p>
+    </div>
+
+    <form onsubmit="submitFeedback(event)">
+
+        <div class="form-group">
+            <label for="employeeSelect">Select Employee:</label>
+            <select id="employeeSelect" required>
+                <option value="">-- Choose an Employee --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Rate with Stars:</label>
+            <div class="rating-display" id="ratingDisplay">0 / 5 Stars</div>
+            <div class="star-rating" id="starRating">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+            <input type="hidden" id="rating" value="0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="feedbackText">Your Feedback:</label>
+            <textarea id="feedbackText" placeholder="Share your experience..." required></textarea>
+        </div>
+
+        <div class="buttons">
+            <button type="button" class="back-btn" onclick="window.location.href='dashboard.html'">Back</button>
+            <button type="submit" class="submit-btn">Submit Feedback</button>
+        </div>
+
+    </form>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+    // Initialize star rating system
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating');
+    const ratingDisplay = document.getElementById('ratingDisplay');
+
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const value = this.getAttribute('data-value');
+            ratingInput.value = value;
+            ratingDisplay.textContent = `${value} / 5 Stars`;
+
+            // Update star display
+            stars.forEach(s => {
+                if (s.getAttribute('data-value') <= value) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        });
+
+        // Hover effect
+        star.addEventListener('mouseover', function() {
+            const value = this.getAttribute('data-value');
+            stars.forEach(s => {
+                if (s.getAttribute('data-value') <= value) {
+                    s.style.color = '#ffc107';
+                } else {
+                    s.style.color = '#ddd';
+                }
+            });
+        });
+    });
+
+    document.getElementById('starRating').addEventListener('mouseleave', function() {
+        const activeRating = ratingInput.value;
+        stars.forEach(s => {
+            if (s.getAttribute('data-value') <= activeRating) {
+                s.style.color = '#ffc107';
+            } else {
+                s.style.color = '#ddd';
+            }
+        });
+    });
+
+    // Load employees on page load
+    loadEmployeeList();
+</script>
+
+</body>
+</html>
